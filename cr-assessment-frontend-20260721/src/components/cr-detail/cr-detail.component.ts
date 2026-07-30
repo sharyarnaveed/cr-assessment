@@ -91,9 +91,28 @@ get timeline(): TimelineEntry[] {
     }
 	}
 
-	async reject(): Promise<void> {
-		// TODO: require a valid rejectControl, then perform the reject action through the API and
-		//       reflect the outcome in the view.
-		throw new Error('reject() not implemented');
-	}
+async reject(): Promise<void> {
+    if (this.rejectControl.invalid) {
+        this.rejectControl.markAsTouched();
+        return;
+    }
+
+    this.submitting = true;
+    this.actionError = undefined;
+
+    try {
+        await this.api.reject(
+            this.session.user,
+            this.id,
+            new Date().toISOString(),
+            this.rejectControl.value
+        );
+
+        await this.load();
+    } catch (err) {
+        this.actionError = (err as Error).message;
+    } finally {
+        this.submitting = false;
+    }
+}
 }

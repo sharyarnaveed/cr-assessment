@@ -59,4 +59,15 @@ it('keeps the reject button disabled until a reason is entered', async () => {
 
 	expect(rejectBtn.disabled).toBe(false);
 });
+
+it('approves a pending change request', async () => {
+	const fixture = await render(users.approver, 'CR-1');
+	const component = fixture.componentInstance;
+
+	await component.approve();
+	fixture.detectChanges();
+
+	expect(component.detail?.status).toBe('APPROVED');
+	expect(component.timeline.some((t) => t.action === 'APPROVE')).toBe(true);
+});
 });

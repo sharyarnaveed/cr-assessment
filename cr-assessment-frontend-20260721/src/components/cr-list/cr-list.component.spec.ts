@@ -3,7 +3,7 @@ import { CrListComponent } from './cr-list.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
 import { ReqUser } from '../../models/cr.models';
-
+import { CrApiService } from '../../api/cr-api.service';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function render(user: ReqUser): Promise<ComponentFixture<CrListComponent>> {
@@ -42,4 +42,25 @@ describe('CrListComponent', () => {
         expect(rows.length).toBe(1);
         expect(rows[0].textContent).toContain('CR-1');
     });
+	it('shows the error state when loading change requests fails', async () => {
+	TestBed.configureTestingModule({
+		imports: [CrListComponent],
+		providers: [{ provide: SessionService, useValue: { user: users.approver } }],
+	});
+
+	await TestBed.compileComponents();
+
+	const api = TestBed.inject(CrApiService);
+	api.failNext = true;
+
+	const fixture = TestBed.createComponent(CrListComponent);
+
+	fixture.detectChanges();
+	await flush();
+	fixture.detectChanges();
+
+	expect(fixture.nativeElement.querySelector('.cr-list__error')).not.toBeNull();
+	expect(fixture.nativeElement.textContent).toContain("Couldn't load change requests");
+	expect(fixture.nativeElement.querySelector('button')).not.toBeNull();
+});
 });

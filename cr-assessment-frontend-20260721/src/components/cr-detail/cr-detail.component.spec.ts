@@ -44,4 +44,19 @@ describe('CrDetailComponent', () => {
 		'SEND_FOR_APPROVAL',
 	]);
 });
+
+it('keeps the reject button disabled until a reason is entered', async () => {
+	const fixture = await render(users.approver, 'CR-1');
+	const component = fixture.componentInstance;
+
+	const rejectBtn: HTMLButtonElement =
+		fixture.nativeElement.querySelector('.cr-actions__reject-btn');
+
+	expect(rejectBtn.disabled).toBe(true);
+
+	component.rejectControl.setValue('Budget exceeds approved amount');
+	fixture.detectChanges();
+
+	expect(rejectBtn.disabled).toBe(false);
+});
 });

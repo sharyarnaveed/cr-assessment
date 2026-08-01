@@ -3,7 +3,7 @@ import { CrDetailComponent } from './cr-detail.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
 import { ReqUser } from '../../models/cr.models';
-
+import { CrApiService } from '../../api/cr-api.service';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDetailComponent>> {
@@ -82,5 +82,31 @@ it('rejects a pending change request', async () => {
 
 	expect(component.detail?.status).toBe('REJECTED');
 	expect(component.timeline.some((t) => t.action === 'REJECT')).toBe(true);
+});
+
+it('shows an error when approval fails', async () => {
+	TestBed.configureTestingModule({
+		imports: [CrDetailComponent],
+		providers: [{ provide: SessionService, useValue: { user: users.approver } }],
+	});
+
+	await TestBed.compileComponents();
+
+	const api = TestBed.inject(CrApiService);
+
+	const fixture = TestBed.createComponent(CrDetailComponent);
+	fixture.componentInstance.id = 'CR-1';
+
+	fixture.detectChanges();
+	await flush();
+	fixture.detectChanges();
+
+	// Make the NEXT call (approve) fail.
+	api.failNext = true;
+
+	await fixture.componentInstance.approve();
+	fixture.detectChanges();
+
+	expect(fixture.nativeElement.querySelector('.cr-actions__error')).not.toBeNull();
 });
 });

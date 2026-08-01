@@ -70,4 +70,17 @@ it('approves a pending change request', async () => {
 	expect(component.detail?.status).toBe('APPROVED');
 	expect(component.timeline.some((t) => t.action === 'APPROVE')).toBe(true);
 });
+
+it('rejects a pending change request', async () => {
+	const fixture = await render(users.approver, 'CR-1');
+	const component = fixture.componentInstance;
+
+	component.rejectControl.setValue('Budget exceeded');
+
+	await component.reject();
+	fixture.detectChanges();
+
+	expect(component.detail?.status).toBe('REJECTED');
+	expect(component.timeline.some((t) => t.action === 'REJECT')).toBe(true);
+});
 });
